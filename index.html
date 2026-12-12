@@ -1,0 +1,2728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Care Connect</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1faf5;color:#173d31}
+header{background:#087f5b;color:white;text-align:center;padding:22px;border-radius:0 0 22px 22px}
+main{padding:18px}
+h2{margin-top:20px}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.request-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.request-status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.card{background:white;padding:20px 8px;text-align:center;border-radius:15px;box-shadow:0 2px 8px #0001}
+.card .emoji{font-size:32px}
+button{background:#087f5b;color:white;border:0;padding:13px;border-radius:9px;width:100%;font-size:16px;margin-top:12px}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #b9d5c7;border-radius:8px;font-size:15px;background:white}
+label{font-weight:bold;font-size:14px}
+.page{display:none}
+#home{display:block}
+.back{background:#64766d}
+.note{font-size:12px;color:#64766d}
+  /* ADMIN MANAGEMENT BUTTON DESIGN */
+
+
+.admin-menu-btn {
+  background: white;
+  color: #087f5b;
+  border: 1px solid #c8e8d8;
+  border-radius: 12px;
+  padding: 17px;
+  text-align: left;
+  font-weight: bold;
+  box-shadow: 0 2px 7px #0001;
+  margin-top: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+}
+
+.admin-action-btn {
+  width: 100%;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+}
+
+
+.admin-menu-btn:active {
+  background: #e4f7ed;
+}
+
+.admin-management-box {
+  background: #ffffff;
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 8px;
+  border: 1px solid #d7e9df;
+    width: 100%;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+}
+  
+/* ADMIN LISTS FULL WIDTH */
+#patientListBox,
+#nurseListBox,
+#nurseVerificationBox,
+#nurseProfileBox,
+#patientReviewsBox,
+#assignmentBox,
+#manageBookingsBox,
+#marketplaceManagementBox,
+#storeOrdersBox {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+<div style="font-size:35px">💚</div>
+<h1>Care Connect</h1>
+<p>Your Healthcare Partner</p>
+</header>
+
+<main>
+
+<section id="home" class="page">
+<h2>Welcome!</h2>
+<p>आपको किस सेवा की आवश्यकता है?</p>
+
+<div class="grid">
+<div class="card" onclick="showPage('patient')">
+<div class="emoji">🧑</div>
+<h3>Patient</h3>
+मरीज सेवाएँ
+</div>
+  
+<div class="card" onclick="showPage('patientDashboard'); loadPatientBookingStatus();">
+  <div class="emoji">👤</div>
+  <h3>Patient Dashboard</h3>
+  <p>My Booking Status</p>
+</div>
+
+
+<div class="card" onclick="showPage('nurse')">
+<div class="emoji">👩‍⚕️</div>
+<h3>Nurse</h3>
+नर्स सेवाएँ
+</div>
+
+<div class="card" onclick="showPage('nurseLogin')">
+  <div class="emoji">🔐</div>
+  <h3>Nurse Login</h3>
+  नर्स लॉगिन
+</div>
+
+<div class="card" onclick="showPage('homecare')">
+<div class="emoji">🏠</div>
+<h3>Home Care</h3>
+घर पर देखभाल
+</div>
+
+<div class="card" onclick="showPage('market')">
+<div class="emoji">🛍️</div>
+<h3>Marketplace</h3>
+खरीदारी
+</div>
+</div>
+  <div class="card" onclick="showPage('adminLogin')">
+  <h2>👨‍💼</h2>
+  <h3>Admin Dashboard</h3>
+  <p>Manage Care Connect</p>
+  
+  <button>Open Admin</button>
+  </div>
+
+  <!-- CONTACT US -->
+  <div class="card" style="margin-top:25px; text-align:center;">
+    <h2>📞 Contact Us</h2>
+    <p>Care Connect – Your Healthcare Partner</p>
+
+    <p>📱 Mobile:
+      <a href="tel:8004340200">8004340200</a>
+    </p>
+
+    <p>💬 WhatsApp:
+      <a href="https://wa.me/918004340200" target="_blank">
+        Chat With Us
+      </a>
+    </p>
+
+    <p>✉️ Email:
+      <a href="mailto:rakeshsingh221313@gmail.com">
+        rakeshsingh221313@gmail.com
+      </a>
+    </p>
+
+    <p>Thank You for Choosing Care Connect ❤️</p>
+  </div>
+
+</section>
+
+
+  
+<section id="patient" class="page">
+<h2>Patient Registration</h2>
+<p>मरीज की जानकारी भरें।</p>
+
+<form onsubmit="registerPatient(event)">
+<label>Full Name / पूरा नाम</label>
+<input id="pname" required placeholder="Enter your name">
+
+<label>Mobile Number</label>
+<input id="phone" type="tel" pattern="[0-9]{10}" maxlength="10" required placeholder="10 digit mobile number">
+
+<label>Age / उम्र</label>
+<input id="age" type="number" min="0" max="120" required placeholder="Enter age">
+
+<label>Gender / लिंग</label>
+<select id="gender" required>
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+
+<label>Address / पता</label>
+<textarea id="address" required placeholder="Enter your address"></textarea>
+
+<button type="button" onclick="getPatientLocation()">
+  📍 Get My Location
+</button>
+
+<p id="patientLocationMessage">
+  Location not selected.
+</p>
+
+<input type="hidden" id="patientLatitude">
+<input type="hidden" id="patientLongitude">
+
+<label>Required Service</label>
+<select id="service" required>
+<option value="">Select Service</option>
+<option>Nursing Care</option>
+<option>Injection / Dressing</option>
+<option>Home Care</option>
+<option>Elderly Care</option>
+<option>Post-operative Care</option>
+</select>
+
+<button type="submit">Submit Registration</button>
+</form>
+<p class="note">Demo only: यह जानकारी अभी किसी सर्वर पर सेव नहीं होती।</p>
+<button class="back" onclick="showPage('home')">← Back to Home</button>
+</section>
+  <section id="patientDashboard" class="page">
+  <h2>👤 Patient Dashboard</h2>
+
+  <h3>My Booking Status</h3>
+  <div id="patientBookingStatus">
+    No Booking Found.
+  </div>
+    
+<hr>
+<h3>👩‍⚕️ Available Nurses</h3>
+
+<div id="availableNurseList">
+  Loading Nurses...
+</div>
+
+<hr>
+<h3>⭐ Rate Nurse & Give Feedback</h3>
+
+<form onsubmit="submitNurseReview(event)">
+
+  <input
+    type="text"
+    id="reviewNurseName"
+    placeholder="Nurse Name"
+    required
+  >
+
+  <label>Rating (1 to 5 Stars)</label>
+
+  <select id="nurseRating" required>
+    <option value="">Select Rating</option>
+    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+    <option value="4">⭐⭐⭐⭐ Very Good</option>
+    <option value="3">⭐⭐⭐ Good</option>
+    <option value="2">⭐⭐ Fair</option>
+    <option value="1">⭐ Poor</option>
+  </select>
+
+  <textarea
+    id="nurseFeedback"
+    placeholder="Write your feedback..."
+    required
+  ></textarea>
+
+  <button type="submit">Submit Review</button>
+
+</form>
+
+
+  <button type="button" onclick="showPage('home')">
+    Back to Home
+  </button>
+  </section>
+
+<section id="nurse" class="page">
+
+<h2>👩‍⚕️ Nurse Registration</h2>
+<p>Join Care Connect Healthcare Team</p>
+
+<form onsubmit="registerNurse(event)">
+
+<label>Full Name / पूरा नाम</label>
+<input id="nname" required placeholder="Enter full name">
+
+<label>Mobile Number</label>
+<input id="nphone" type="tel"
+pattern="[0-9]{10}" maxlength="10"
+required placeholder="10 digit number">
+
+<label>Qualification</label>
+<select id="qualification" required>
+<option value="">Select Qualification</option>
+<option>GNM Nursing</option>
+<option>B.Sc Nursing</option>
+<option>Post Basic B.Sc Nursing</option>
+<option>M.Sc Nursing</option>
+</select>
+
+<label>Nursing Council</label>
+<input id="council" required
+placeholder="Example: UP Nursing Council">
+
+<label>Registration Number</label>
+<input id="regno" required
+placeholder="Enter registration number">
+
+<label>Experience (Years)</label>
+<input id="experience" type="number"
+min="0" max="60" required
+placeholder="Years of experience">
+
+<label>Service Type</label>
+<select id="nservice" required>
+<option value="">Select Service</option>
+<option>Home Nursing</option>
+<option>Patient Care</option>
+<option>Injection and Dressing</option>
+<option>Elderly Care</option>
+<option>Post-operative Care</option>
+</select>
+
+<label>City</label>
+<input id="city" required placeholder="Enter your city">
+
+
+<button type="submit">
+Register Nurse
+</button>
+
+
+</form>
+
+<p class="note">
+Demo registration only. Verification is pending.
+</p>
+
+<button class="back"
+onclick="showPage('home')">
+← Back to Home
+</button>
+
+</section>
+
+
+<section id="nurseLogin" class="page">
+  <h2>👩‍⚕️ Nurse Login</h2>
+
+  <form onsubmit="nurseLoginUser(event)">
+    <input type="tel" id="loginPhone"
+      placeholder="Mobile Number" required>
+
+    <input type="text" id="loginRegno"
+      placeholder="Registration Number" required>
+
+    <button type="submit">Login</button>
+  </form>
+
+  <div id="nurseLoginMessage"></div>
+</section>
+
+<section id="nurseDashboard" class="page">
+  <h2>👩‍⚕️ Nurse Dashboard</h2>
+  <h3 id="loggedNurseName"></h3>
+  <p id="loggedNurseDetails"></p>
+<h3>📋 Patient Requests</h3>
+<div id="nurseRequests">
+  No Patient Requests Yet.
+</div>
+
+  <button type="button" onclick="showPage('home')">
+    Logout
+  </button>
+</section>
+
+<section id="homecare" class="page">
+
+<h2>🏠 Home Care Booking</h2>
+<p>घर पर देखभाल की सेवा बुक करें।</p>
+
+<form onsubmit="bookHomeCare(event)">
+
+<label>Patient Name</label>
+<input id="hcname" required
+placeholder="Enter patient name">
+
+<label>Mobile Number</label>
+<input id="hcphone" type="tel"
+pattern="[0-9]{10}" maxlength="10"
+required placeholder="10 digit number">
+
+<label>Patient Age</label>
+<input id="hcage" type="number"
+min="0" max="120" required
+placeholder="Enter age">
+
+<label>Care Required</label>
+<select id="hctype" required>
+<option value="">Select Care</option>
+<option>Elderly Care</option>
+<option>Bedridden Patient Care</option>
+<option>Post-operative Care</option>
+<option>General Patient Care</option>
+</select>
+
+<label>Service Duration</label>
+<select id="hcduration" required>
+<option value="">Select Duration</option>
+<option>6 hours</option>
+<option>12 Hours</option>
+<option>24 Hours</option>
+<option>Daily Visit</option>
+</select>
+
+<label>Address</label>
+<textarea id="hcaddress" required
+placeholder="Enter complete address"></textarea>
+
+<label>Preferred Date</label>
+<input id="hcdate" type="date" required>
+
+<button type="submit">Book Home Care</button>
+
+</form>
+
+<button class="back"
+onclick="showPage('home')">
+← Back to Home
+</button>
+
+</section>
+
+ 
+<section id="market" class="page">
+
+  <h2>🛍️ Care Connect Store</h2>
+  <p>Healthcare Products खरीदें</p>
+
+  <!-- Products will load here -->
+  <div class="grid" id="marketplaceProducts">
+    Loading Products...
+  </div>
+
+  <hr>
+
+  <h2>🛒 My Cart</h2>
+
+  <div id="cartItems">
+    Your Cart is Empty
+  </div>
+
+  <h3 id="total">Total: ₹0</h3>
+
+  <button onclick="checkout()">
+    Place Demo Order
+  </button>
+
+  <button class="back" onclick="showPage('home')">
+    ← Back to Home
+  </button>
+
+</section>
+
+
+</main>
+
+
+<!-- ADMIN DASHBOARD -->
+
+<section id="adminLogin" class="page">
+  <h2>🔐 Admin Login</h2>
+
+  <form onsubmit="adminLoginUser(event)">
+
+    <label>Admin ID</label>
+    <input
+      type="text"
+      id="adminId"
+      placeholder="Enter Admin ID"
+      required
+    >
+
+    <label>Password</label>
+    <input
+      type="password"
+      id="adminPassword"
+      placeholder="Enter Password"
+      required
+    >
+
+    <button type="submit">Login</button>
+
+  </form>
+
+  <div id="adminLoginMessage"></div>
+
+  <button type="button" onclick="showPage('home')">
+    Back to Home
+  </button>
+</section>
+
+<section id="admin" class="page">
+
+  <h2>👨‍💼 Admin Dashboard</h2>
+  <p>Welcome to Care Connect</p>
+  <button type="button" onclick="adminLogout()">
+  🔒 Admin Logout
+  </button>
+  <hr>
+<div style="text-align:right; position:relative;">
+
+  <button
+    type="button"
+    onclick="toggleAdminSettings()"
+    style="border-radius:50px; padding:10px 15px;"
+  >
+    ⚙️ Admin Settings
+  </button>
+
+  <div id="adminSettingsBox"
+       style="display:none; text-align:left; padding:15px; margin-top:10px; border:1px solid #ccc; border-radius:10px;">
+
+    <h3>🔐 Change Admin ID & Password</h3>
+
+    <form onsubmit="changeAdminCredentials(event)">
+
+      <input type="text" id="newAdminId"
+        placeholder="Enter New Admin ID" required>
+
+      <input type="password" id="newAdminPassword"
+        placeholder="Enter New Password" required>
+
+      <button type="submit">Update Login Details</button>
+
+    </form>
+
+    <p id="adminChangeMessage"></p>
+
+  </div>
+</div>
+
+  <div class="grid">
+
+    <div class="card">
+      <h3>👥 Patients</h3>
+      <h2 id="totalPatients">0</h2>
+      <p>Total Patients</p>
+    </div>
+
+    <div class="card">
+      <h3>👩‍⚕️ Nurses</h3>
+      <h2 id="totalNurses">0</h2>
+      <p>Total Nurses</p>
+    </div> 
+</div>
+<hr>
+  
+<div class="request-summary-grid">
+
+  <!-- TOTAL REQUESTS -->
+  <div class="card">
+    <h3>📋 Total Requests</h3>
+    <h2 id="totalBookings">0</h2>
+    <p>Total Patient & Home Care Requests</p>
+  </div>
+
+  <!-- FOUR STATUS CARDS -->
+  <div class="request-status-grid">
+
+    <div class="card">
+      <h3>⏳ Pending</h3>
+      <h2 id="pendingCount">0</h2>
+    </div>
+
+    <div class="card">
+      <h3>👩‍⚕️ Assigned</h3>
+      <h2 id="assignedCount">0</h2>
+    </div>
+
+    <div class="card">
+      <h3>✅ Accepted</h3>
+      <h2 id="acceptedCount">0</h2>
+    </div>
+
+    <div class="card">
+      <h3>🏁 Completed</h3>
+      <h2 id="completedCount">0</h2>
+    </div>
+
+  </>
+</div>
+
+  <hr>
+
+<button class="admin-menu-btn" type="button" onclick="togglePatientList()">
+  👥 Registered Patients
+</button>
+
+<div id="patientListBox" style="display:none;">
+
+  <div id="patientList">
+    No Patients Registered Yet
+  </div>
+
+</div>
+
+  <hr>
+
+ <button class="admin-menu-btn" type="button" onclick="toggleNurseList()">
+  👩‍⚕️ Registered Nurses
+ </button> 
+
+<div id="nurseListBox" style="display:none;">
+
+  <div id="nurseList">
+    No Nurses Registered Yet
+  </div>
+
+</div>
+  
+<hr>
+
+<button class="admin-menu-btn" type="button" onclick="toggleNurseVerification()">
+  ✅ Nurse Verification
+</button>
+
+<div id="nurseVerificationBox" style="display:none;">
+
+  <div id="nurseVerificationList">
+    No Pending Nurse Verification.
+  </div>
+
+</div>
+  
+<hr>
+  
+<button class="admin-menu-btn" type="button" onclick="toggleNurseProfiles()">
+  👩‍⚕️ Nurse Profile Management
+</button>
+
+<div id="nurseProfileBox" style="display:none;">
+
+  <div id="nurseProfileList">
+    No Nurse Profiles Available.
+  </div>
+
+</div>
+
+<hr>
+<button class="admin-menu-btn" type="button" onclick="togglePatientReviews()">
+  ⭐ Patient Reviews
+</button>
+
+<div id="patientReviewsBox" style="display:none;">
+
+  <div id="nurseReviewList">
+    No Reviews Available.
+  </div>
+
+</div>
+
+<hr>
+
+<button class="admin-menu-btn" type="button" onclick="toggleAssignmentList()">
+  📋 Assign Nurse to Patient
+</button>
+
+<div id="assignmentBox" style="display:none;">
+
+  <div id="assignmentList">
+    No Patient Requests Yet.
+  </div>
+
+</div>
+
+<hr>
+<button class="admin-menu-btn" type="button" onclick="toggleManageBookings()">
+  📋 Manage All Bookings
+</button>
+
+<div id="manageBookingsBox" style="display:none;">
+
+  <div id="manageBookingList">
+    No Bookings Available.
+  </div>
+
+</div>
+<hr>
+    
+<button class="admin-menu-btn" type="button" onclick="toggleMarketplaceManagement()">
+  🛍️ Manage Marketplace Products
+</button>
+
+<div id="marketplaceManagementBox" style="display:none;">
+
+<div class="card">
+
+  <input type="text" id="productName"
+    placeholder="Product Name">
+
+  <input type="number" id="productPrice"
+    placeholder="Product Price (₹)">
+
+  <input type="text" id="productIcon"
+    placeholder="Product Emoji (e.g. 🩺)">
+
+  <button type="button" onclick="adminAddProduct()">
+    ➕ Add Product
+  </button>
+
+</div>
+
+<h3>📦 All Store Products</h3>
+
+<div id="adminProductList">
+  Products Loading...
+</div>
+</div>
+<hr>
+
+<button class="admin-menu-btn" type="button" onclick="toggleStoreOrders()">
+  📦 Patient Store Orders
+</button>
+
+<div id="storeOrdersBox" style="display:none;">
+
+<div id="adminStoreOrders">
+  No Orders Available.
+</div>
+</div>
+<hr>
+  <button class="admin-action-btn" onclick="loadAdminData()">
+  Refresh Dashboard
+  </button>
+
+  <button class="admin-action-btn" onclick="showPage('home')">
+  Back to Home
+  </button>
+
+</section>
+
+<script>
+
+// PAGE NAVIGATION
+function showPage(id, addHistory = true) {
+
+  if (
+    id === "admin" &&
+    sessionStorage.getItem("adminLoggedIn") !== "true"
+  ) {
+    id = "adminLogin";
+  }
+
+  document.querySelectorAll('.page').forEach(p => {
+    p.style.display = 'none';
+  });
+
+  const page = document.getElementById(id);
+
+  if (!page) {
+    alert("Page not found: " + id);
+    return;
+  }
+
+  page.style.display = 'block';
+
+  if (addHistory) {
+    history.pushState({ page: id }, "", "#" + id);
+  }
+
+  if (id === 'admin') {
+    loadAdminData();
+    loadAdminAssignments();
+  }
+  
+if (id === "admin") {
+  loadAdminProducts();
+  loadAdminStoreOrders();
+}
+
+if (id === "market") {
+  loadStoreProducts();
+}
+  
+  if (id === 'patientDashboard') {
+    loadPatientBookingStatus();
+    loadAvailableNurses();
+  }
+
+  if (id === 'nurseDashboard') {
+    loadNurseRequests();
+  }
+
+  window.scrollTo(0, 0);
+}
+
+// ANDROID BACK BUTTON
+history.replaceState({ page: "home" }, "", "#home");
+
+window.addEventListener("popstate", function() {
+  showPage("home", false);
+
+  history.pushState({ page: "home" }, "", "#home");
+});
+
+
+// GET SAVED DATA
+function getData(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "[]");
+  } catch (error) {
+    return [];
+  }
+}
+
+// PATIENT REGISTRATION
+function registerPatient(event) {
+  event.preventDefault();
+
+  const patient = {
+    name: document.getElementById('pname').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    age: document.getElementById('age').value,
+    gender: document.getElementById('gender').value,
+address: document.getElementById('address').value,
+
+latitude: document.getElementById('patientLatitude').value,
+longitude: document.getElementById('patientLongitude').value,
+
+service: document.getElementById('service').value
+
+  };
+
+  const patients = getData('patients');
+  patients.push(patient);
+  localStorage.setItem('patients', JSON.stringify(patients));
+
+  // Patient Booking Request
+  const bookings = getData('bookings');
+
+bookings.push({
+  name: patient.name,
+  phone: patient.phone,
+  service: patient.service,
+  latitude: patient.latitude,
+  longitude: patient.longitude,
+  status: "Pending"
+});
+
+
+  localStorage.setItem('bookings', JSON.stringify(bookings));
+  // Save Patient and Booking to Firebase
+if (window.careConnectSavePatient) {
+  window.careConnectSavePatient(patient, {
+    name: patient.name,
+    phone: patient.phone,
+    service: patient.service,
+    latitude: patient.latitude,
+    longitude: patient.longitude,
+    status: "Pending"
+  })
+  .then(() => {
+    console.log("Patient and Booking saved to Firebase");
+  })
+  .catch(error => {
+    console.error("Firebase Save Error:", error);
+    alert("Firebase Save Error: " + error.message);
+  });
+}
+
+  // Remember current patient's phone on this device
+  localStorage.setItem('currentPatientPhone', patient.phone);
+
+  alert("Patient Registration Successful!");
+
+  event.target.reset();
+  showPage('patientDashboard');
+}
+
+
+
+// NURSE REGISTRATION
+async function registerNurse(event) {
+  event.preventDefault();
+
+  const nurse = {
+    name: document.getElementById('nname').value.trim(),
+    phone: document.getElementById('nphone').value.trim(),
+    qualification: document.getElementById('qualification').value,
+    council: document.getElementById('council').value.trim(),
+    regno: document.getElementById('regno').value.trim(),
+    experience: document.getElementById('experience').value,
+    service: document.getElementById('nservice').value,
+    city: document.getElementById('city').value.trim()
+  };
+
+  if (!nurse.name || !nurse.phone) {
+    alert("Please enter Nurse Name and Mobile Number");
+    return;
+  }
+
+  const nurses = getData('nurses');
+  nurses.push(nurse);
+
+  try {
+    localStorage.setItem('nurses', JSON.stringify(nurses));
+
+    const saved = getData('nurses');
+
+    if (saved.length !== nurses.length) {
+      throw new Error("Data verification failed");
+    }
+if (window.careConnectSaveNurse) {
+  await window.careConnectSaveNurse(nurse);
+} else {
+  throw new Error("Firebase Nurse Function Not Found");
+}
+    alert("Nurse Data Saved Successfully!");
+
+    event.target.reset();
+    showPage('admin');
+
+  } catch (error) {
+    alert("Nurse Save Error: " + error.message);
+  }
+}
+
+// LOAD ADMIN DASHBOARD
+function loadAdminData() {
+  
+  const patients = getData('patients');
+  const nurses = getData('nurses');
+  const bookings = getData('bookings');
+
+document.getElementById('totalBookings').textContent = bookings.length;
+
+  document.getElementById('totalPatients').textContent =
+    patients.length;
+
+  document.getElementById('totalNurses').textContent =
+    nurses.length;
+
+  
+  document.getElementById('patientList').innerHTML = '';
+
+  document.getElementById('nurseList').innerHTML = '';
+
+  if (patients.length === 0) {
+    document.getElementById('patientList').textContent =
+      'No Patients Registered Yet';
+  }
+
+  patients.forEach((p, i) => {
+    const item = document.createElement('div');
+    item.className = 'card';
+    item.textContent =
+      (i + 1) + '. ' + p.name + ' | Mobile: ' + p.phone;
+    document.getElementById('patientList').appendChild(item);
+  });
+
+  if (nurses.length === 0) {
+    document.getElementById('nurseList').textContent =
+      'No Nurses Registered Yet';
+  }
+
+  nurses.forEach((n, i) => {
+    const item = document.createElement('div');
+    item.className = 'card';
+
+    item.textContent =
+      (i + 1) + '. ' + n.name +
+      ' | Mobile: ' + n.phone +
+      ' | Qualification: ' + n.qualification +
+      ' | City: ' + n.city;
+
+    document.getElementById('nurseList').appendChild(item);
+  });
+    renderNurseVerification();
+  loadManageBookings();
+  loadNurseProfiles();
+  loadNurseReviews();
+  
+  
+  // LOAD FIREBASE DATA
+if (window.careConnectLoadAdminData) {
+  
+  window.careConnectLoadAdminData()
+    .then(data => {
+      
+
+      window.careConnectFirebaseData = data;
+
+      
+      // Combine Local and Firebase Data
+      function mergeData(localData, cloudData) {
+        const result = [...cloudData];
+
+        localData.forEach(localItem => {
+          const found = result.find(
+            cloudItem =>
+              cloudItem.phone &&
+              cloudItem.phone === localItem.phone
+          );
+
+          if (found) {
+            found.name = found.name || localItem.name;
+            found.phone = found.phone || localItem.phone;
+          } else {
+            result.push(localItem);
+          }
+        });
+
+        return result;
+      }
+
+      const allPatients = mergeData(
+        patients,
+        data.patients
+      );
+
+      const allNurses = mergeData(
+        nurses,
+        data.nurses
+      );
+
+      document.getElementById("totalPatients").textContent =
+        allPatients.length;
+
+      document.getElementById("totalNurses").textContent =
+        allNurses.length;
+
+      document.getElementById("totalBookings").textContent =
+        data.bookings.length;
+
+      const patientList =
+        document.getElementById("patientList");
+
+      const nurseList =
+        document.getElementById("nurseList");
+
+      patientList.innerHTML = "";
+      nurseList.innerHTML = "";
+
+      allPatients.forEach((p, i) => {
+        const item = document.createElement("div");
+        item.className = "card";
+
+        item.textContent =
+          (i + 1) + ". " + (p.name || "Name Not Available") +
+          " | Mobile: " + (p.phone || "N/A");
+
+        patientList.appendChild(item);
+      });
+
+      allNurses.forEach((n, i) => {
+        const item = document.createElement("div");
+        item.className = "card";
+
+        item.textContent =
+          (i + 1) + ". " + (n.name || "Name Not Available") +
+          " | Mobile: " + (n.phone || "N/A");
+
+        nurseList.appendChild(item);
+      });
+
+    })
+    .catch(error => {
+      console.error("Firebase Admin Data Error:", error);
+      alert("Firebase Data Error: " + error.message);
+    });
+  }
+}
+
+// HOME CARE
+function bookHomeCare(event) {
+  event.preventDefault();
+
+  const bookings = getData('bookings');
+
+  bookings.push({
+    name: document.getElementById('hcname').value,
+    phone: document.getElementById('hcphone').value
+  });
+
+  localStorage.setItem('bookings', JSON.stringify(bookings));
+
+  alert("Home Care Booking Saved!");
+
+  event.target.reset();
+  showPage('home');
+}
+
+// START APP
+document.addEventListener('DOMContentLoaded', function() {
+  showPage('home');
+});
+
+function renderNurseVerification() {
+  const nurses = JSON.parse(localStorage.getItem("nurses") || "[]");
+  const list = document.getElementById("nurseList");
+
+  if (!list) return;
+
+  list.replaceChildren();
+
+  nurses.forEach((nurse, index) => {
+    if (!nurse.status) nurse.status = "Pending";
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Name: " + nurse.name +
+      " | Phone: " + nurse.phone +
+      " | Qualification: " + nurse.qualification +
+      " | Registration: " + nurse.regno +
+      " | Status: " + nurse.status;
+
+    card.appendChild(details);
+
+    const approve = document.createElement("button");
+    approve.textContent = "Approve";
+    approve.onclick = () => updateNurseStatus(index, "Approved");
+
+    const reject = document.createElement("button");
+    reject.textContent = "Reject";
+    reject.onclick = () => updateNurseStatus(index, "Rejected");
+
+    card.appendChild(approve);
+    card.appendChild(reject);
+    list.appendChild(card);
+  });
+
+  localStorage.setItem("nurses", JSON.stringify(nurses));
+}
+
+async function updateNurseStatus(index, status) {
+  const nurses = JSON.parse(
+    localStorage.getItem("nurses") || "[]"
+  );
+
+  if (!nurses[index]) return;
+
+  const nurse = nurses[index];
+
+  try {
+    const firebaseData = window.careConnectFirebaseData;
+
+    if (!firebaseData) {
+      alert("Firebase Data Not Loaded");
+      return;
+    }
+
+    const cloudNurse = firebaseData.nurses.find(
+      n => n.phone === nurse.phone
+    );
+
+    if (!cloudNurse) {
+      alert("Nurse record not found in Firebase");
+      return;
+    }
+
+    await window.careConnectUpdateNurseStatus(
+      cloudNurse.id,
+      status
+    );
+
+    nurse.status = status;
+
+    localStorage.setItem(
+      "nurses",
+      JSON.stringify(nurses)
+    );
+
+    cloudNurse.status = status;
+
+    renderNurseVerification();
+
+    alert("Nurse Status Updated Successfully: " + status);
+
+  } catch (error) {
+    alert("Firebase Update Error: " + error.message);
+  }
+}
+
+function nurseLoginUser(event) {
+  event.preventDefault();
+
+  const phone = document.getElementById("loginPhone").value.trim();
+  const regno = document.getElementById("loginRegno").value.trim();
+
+  const nurses = JSON.parse(
+    localStorage.getItem("nurses") || "[]"
+  );
+
+  const nurse = nurses.find(n =>
+    String(n.phone).trim() === phone &&
+    String(n.regno).trim().toLowerCase() === regno.toLowerCase()
+  );
+
+  const message = document.getElementById("nurseLoginMessage");
+
+  if (!nurse) {
+    message.textContent = "Invalid Mobile Number or Registration Number.";
+    return;
+  }
+
+  if (nurse.status !== "Approved") {
+    message.textContent = "Your registration is Pending or Rejected.";
+    return;
+  }
+
+  document.getElementById("loggedNurseName").textContent =
+    "Welcome " + nurse.name;
+
+  document.getElementById("loggedNurseDetails").textContent =
+    "Qualification: " + nurse.qualification +
+    " | City: " + nurse.city;
+localStorage.setItem("currentNursePhone", nurse.phone);
+  
+  message.textContent = "";
+  showPage("nurseDashboard");
+  loadNurseRequests();
+}
+function updateVisitStatus(index, status) {
+  const bookings = getData("bookings");
+
+  if (!bookings[index]) return;
+
+  bookings[index].visitStatus = status;
+
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+
+  alert("Visit Status Updated: " + status);
+
+  loadNurseRequests();
+  loadPatientBookingStatus();
+}
+
+function loadNurseRequests() {
+  const bookings = getData("bookings");
+  const nursePhone = localStorage.getItem("currentNursePhone");
+
+  const container = document.getElementById("nurseRequests");
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (!nursePhone) {
+    container.textContent = "Please login again.";
+    return;
+  }
+
+  const myRequests = bookings
+    .map((request, index) => ({ ...request, originalIndex: index }))
+    .filter(request =>
+      String(request.assignedNursePhone) === String(nursePhone)
+    );
+
+  if (myRequests.length === 0) {
+    container.textContent = "No Patients Assigned to You Yet.";
+    return;
+  }
+
+  myRequests.forEach(request => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Patient: " + request.name +
+      " | Phone: " + request.phone +
+      " | Service: " + (request.service || "N/A") +
+      " | Status: " + (request.status || "Assigned");
+
+    card.appendChild(details);
+    
+const callBtn = document.createElement("button");
+callBtn.textContent = "📞 Call Patient";
+
+callBtn.onclick = function() {
+  const phone = request.phone;
+
+  if (!phone) {
+    alert("Patient phone number not available");
+    return;
+  }
+
+  window.location.href = "tel:" + phone;
+};
+
+card.appendChild(callBtn);
+    
+if (request.latitude && request.longitude) {
+  const mapBtn = document.createElement("button");
+
+  mapBtn.textContent = "📍 View Patient Location";
+
+  mapBtn.onclick = () => {
+    const mapUrl =
+      "https://www.google.com/maps/dir/?api=1&destination=" +
+      request.latitude + "," + request.longitude;
+
+    window.open(mapUrl, "_blank");
+  };
+
+  card.appendChild(mapBtn);
+} else {
+  const noLocation = document.createElement("p");
+  noLocation.textContent = "Patient Location Not Available.";
+  card.appendChild(noLocation);
+}
+
+
+
+    const accept = document.createElement("button");
+    accept.textContent = "Accept";
+    accept.onclick = () =>
+      updateRequestStatus(request.originalIndex, "Accepted");
+
+    const reject = document.createElement("button");
+    reject.textContent = "Reject";
+    reject.onclick = () =>
+      updateRequestStatus(request.originalIndex, "Rejected");
+
+    card.appendChild(accept);
+    card.appendChild(reject);
+    const statusSelect = document.createElement("select");
+
+["On the Way", "Reached", "Treatment Started", "Completed"]
+.forEach(status => {
+  const option = document.createElement("option");
+  option.value = status;
+  option.textContent = status;
+  statusSelect.appendChild(option);
+});
+
+statusSelect.value = request.visitStatus || "On the Way";
+
+card.appendChild(statusSelect);
+
+const updateBtn = document.createElement("button");
+updateBtn.textContent = "Update Visit Status";
+
+updateBtn.onclick = () => {
+  updateVisitStatus(request.originalIndex, statusSelect.value);
+};
+
+card.appendChild(updateBtn);
+    container.appendChild(card);
+  });
+}
+
+
+function updateRequestStatus(index, status) {
+  const requests = JSON.parse(
+    localStorage.getItem("bookings") || "[]"
+  );
+
+  if (!requests[index]) return;
+
+  requests[index].status = status;
+  localStorage.setItem("bookings", JSON.stringify(requests));
+
+  loadNurseRequests();
+  alert("Request " + status);
+}
+
+
+function loadPatientBookingStatus() {
+  const phone = localStorage.getItem('currentPatientPhone');
+  const bookings = getData('bookings');
+
+  const container = document.getElementById('patientBookingStatus');
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (!phone) {
+    container.textContent = "Please register first.";
+    return;
+  }
+
+  const myBookings = bookings.filter(
+    booking => booking.phone === phone
+  );
+
+  if (myBookings.length === 0) {
+    container.textContent = "No Booking Found.";
+    return;
+  }
+
+  myBookings.forEach(booking => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const details = document.createElement('p');
+    details.textContent =
+      "Service: " + (booking.service || "Home Care") +
+      " | Booking Status: " + (booking.status || "Pending");
+
+    card.appendChild(details);
+
+    if (booking.assignedNurse) {
+      const nurseInfo = document.createElement('p');
+      nurseInfo.textContent =
+        "Assigned Nurse: " + booking.assignedNurse +
+        " | Mobile: " + booking.assignedNursePhone;
+
+      card.appendChild(nurseInfo);
+          
+
+
+const callBtn = document.createElement("button");
+callBtn.textContent = "📞 Call Nurse";
+
+callBtn.onclick = () => {
+  if (booking.assignedNursePhone) {
+    window.location.href =
+      "tel:" + booking.assignedNursePhone;
+  } else {
+    alert("Nurse phone number not available");
+  }
+};
+
+card.appendChild(callBtn);
+
+
+    }
+
+    const visitInfo = document.createElement('p');
+    visitInfo.textContent =
+      "Nurse Visit Status: " + (booking.visitStatus || "Not Started");
+
+    card.appendChild(visitInfo);
+
+    container.appendChild(card);
+  });
+}
+
+
+function loadAdminAssignments() {
+  const bookings = getData("bookings");
+  const nurses = getData("nurses");
+  const container = document.getElementById("assignmentList");
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (bookings.length === 0) {
+    container.textContent = "No Patient Requests Yet.";
+    return;
+  }
+
+  bookings.forEach((booking, index) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const info = document.createElement("p");
+    info.textContent =
+      "Patient: " + booking.name +
+      " | Phone: " + booking.phone +
+      " | Service: " + booking.service +
+      " | Status: " + (booking.status || "Pending");
+
+    card.appendChild(info);
+    
+if (booking.latitude && booking.longitude) {
+  const mapBtn = document.createElement("button");
+
+  mapBtn.textContent = "📍 View Patient Location";
+
+  mapBtn.onclick = () => {
+    const mapUrl =
+      "https://www.google.com/maps?q=" +
+      booking.latitude + "," + booking.longitude;
+
+    window.open(mapUrl, "_blank");
+  };
+
+  card.appendChild(mapBtn);
+}
+
+
+    const select = document.createElement("select");
+    select.id = "assignNurse" + index;
+
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = "Select Approved Nurse";
+    select.appendChild(first);
+
+    nurses.forEach((nurse, nurseIndex) => {
+      if (
+  nurse.status === "Approved" &&
+  nurse.availability !== "Unavailable"
+) {
+        const option = document.createElement("option");
+        option.value = nurseIndex;
+        option.textContent = nurse.name + " - " + nurse.city;
+        select.appendChild(option);
+      }
+    });
+
+    card.appendChild(select);
+
+    const button = document.createElement("button");
+    button.textContent = "Assign Nurse";
+    button.onclick = () => assignNurseToPatient(index);
+
+    card.appendChild(button);
+    container.appendChild(card);
+  });
+}
+
+async function assignNurseToPatient(bookingIndex) {
+  const bookings = getData("bookings");
+  const nurses = getData("nurses");
+
+  const select = document.getElementById("assignNurse" + bookingIndex);
+
+  if (!select || select.value === "") {
+    alert("Please select an Approved Nurse");
+    return;
+  }
+
+  const nurse = nurses[Number(select.value)];
+
+  if (
+    !nurse ||
+    nurse.status !== "Approved" ||
+    nurse.availability === "Unavailable"
+  ) {
+    alert("Nurse is not Available or Approved");
+    return;
+  }
+
+  try {
+    const firebaseData = window.careConnectFirebaseData;
+
+    if (!firebaseData) {
+      alert("Firebase Data Not Loaded");
+      return;
+    }
+
+    const cloudNurse = firebaseData.nurses.find(
+      n => n.phone === nurse.phone
+    );
+
+    const booking = bookings[bookingIndex];
+
+    const cloudBooking = firebaseData.bookings.find(
+      b =>
+        b.phone === booking.phone &&
+        b.name === booking.name &&
+        b.service === booking.service
+    );
+
+    if (!cloudNurse || !cloudBooking) {
+      alert("Nurse or Booking not found in Firebase");
+      return;
+    }
+
+    await window.careConnectUpdateBooking(cloudBooking.id, {
+      assignedNurse: nurse.name,
+      assignedNursePhone: nurse.phone,
+      status: "Assigned"
+    });
+
+    booking.assignedNurse = nurse.name;
+    booking.assignedNursePhone = nurse.phone;
+    booking.status = "Assigned";
+
+    localStorage.setItem(
+      "bookings",
+      JSON.stringify(bookings)
+    );
+
+    cloudBooking.assignedNurse = nurse.name;
+    cloudBooking.assignedNursePhone = nurse.phone;
+    cloudBooking.status = "Assigned";
+
+    alert("Nurse Assigned Successfully!");
+
+    loadAdminAssignments();
+    loadPatientBookingStatus();
+
+  } catch (error) {
+    alert("Firebase Update Error: " + error.message);
+  }
+}
+
+  
+function loadManageBookings() {
+  const bookings = getData("bookings");
+  const container = document.getElementById("manageBookingList");
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (bookings.length === 0) {
+    container.textContent = "No Bookings Available.";
+    return;
+  }
+
+  bookings.forEach((booking, index) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const info = document.createElement("p");
+    info.textContent =
+      "Name: " + (booking.name || "N/A") +
+      " | Phone: " + (booking.phone || "N/A") +
+      " | Service: " + (booking.service || "Home Care") +
+      " | Status: " + (booking.status || "Pending");
+
+    card.appendChild(info);
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.textContent = "Cancel Booking";
+
+    cancelBtn.onclick = () => {
+      updateBookingStatus(index, "Cancelled");
+    };
+
+    card.appendChild(cancelBtn);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete Booking";
+
+    deleteBtn.onclick = () => {
+      deleteBooking(index);
+    };
+
+    card.appendChild(deleteBtn);
+
+    container.appendChild(card);
+  });
+}
+
+function updateBookingStatus(index, status) {
+  const bookings = getData("bookings");
+
+  if (!bookings[index]) return;
+
+  bookings[index].status = status;
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+
+  alert("Booking Cancelled Successfully!");
+  loadManageBookings();
+  loadBookingSummary();
+  loadAdminAssignments();
+  loadPatientBookingStatus();
+}
+
+function deleteBooking(index) {
+  if (!confirm("Are you sure you want to delete this booking?")) return;
+
+  const bookings = getData("bookings");
+  bookings.splice(index, 1);
+
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+
+  alert("Booking Deleted Successfully!");
+  loadManageBookings();
+  loadBookingSummary();
+  loadAdminAssignments();
+  loadAdminData();
+}
+
+
+function loadNurseProfiles() {
+  const nurses = getData("nurses");
+  const container = document.getElementById("nurseProfileList");
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (nurses.length === 0) {
+    container.textContent = "No Nurse Profiles Available.";
+    return;
+  }
+
+  nurses.forEach((nurse, index) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Name: " + nurse.name +
+      " | Mobile: " + nurse.phone +
+      " | Qualification: " + nurse.qualification +
+      " | Council: " + nurse.council +
+      " | Registration: " + nurse.regno +
+      " | Experience: " + nurse.experience + " Years" +
+      " | Service: " + nurse.service +
+      " | City: " + nurse.city +
+      " | Status: " + (nurse.status || "Pending");
+
+    card.appendChild(details);
+    
+const availability = document.createElement("p");
+
+availability.textContent =
+  "Availability: " +
+  (nurse.availability || "Available");
+
+card.appendChild(availability);
+
+const availabilityBtn = document.createElement("button");
+
+availabilityBtn.textContent =
+  nurse.availability === "Unavailable"
+    ? "Make Available"
+    : "Make Unavailable";
+
+availabilityBtn.onclick = () => toggleNurseAvailability(index);
+
+card.appendChild(availabilityBtn);
+
+
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "✏️ Edit Profile";
+    editBtn.onclick = () => editNurseProfile(index);
+
+    card.appendChild(editBtn);
+    
+const deleteBtn = document.createElement("button");
+deleteBtn.textContent = "🗑️ Delete Profile";
+
+deleteBtn.onclick = () => deleteNurseProfile(index);
+
+card.appendChild(deleteBtn);
+
+    container.appendChild(card);
+  });
+}
+
+function editNurseProfile(index) {
+  const nurses = getData("nurses");
+  const nurse = nurses[index];
+
+  if (!nurse) return;
+
+  const name = prompt("Enter Nurse Name:", nurse.name);
+  if (name === null) return;
+
+  const phone = prompt("Enter Mobile Number:", nurse.phone);
+  if (phone === null) return;
+
+  const qualification = prompt("Enter Qualification:", nurse.qualification);
+  if (qualification === null) return;
+
+  const council = prompt("Enter Nursing Council:", nurse.council);
+  if (council === null) return;
+
+  const regno = prompt("Enter Registration Number:", nurse.regno);
+  if (regno === null) return;
+
+  const experience = prompt("Enter Experience:", nurse.experience);
+  if (experience === null) return;
+
+  const service = prompt("Enter Service:", nurse.service);
+  if (service === null) return;
+
+  const city = prompt("Enter City:", nurse.city);
+  if (city === null) return;
+
+  if (!name.trim() || !phone.trim() || !regno.trim()) {
+    alert("Name, Mobile and Registration Number are required.");
+    return;
+  }
+
+  nurses[index] = {
+    ...nurse,
+    name: name.trim(),
+    phone: phone.trim(),
+    qualification: qualification.trim(),
+    council: council.trim(),
+    regno: regno.trim(),
+    experience: experience.trim(),
+    service: service.trim(),
+    city: city.trim()
+  };
+
+  localStorage.setItem("nurses", JSON.stringify(nurses));
+
+  alert("Nurse Profile Updated Successfully!");
+
+  loadNurseProfiles();
+  loadAdminData();
+}
+
+
+function deleteNurseProfile(index) {
+  const nurses = getData("nurses");
+
+  if (!nurses[index]) return;
+
+  const confirmDelete = confirm(
+    "Are you sure you want to delete this Nurse Profile?"
+  );
+
+  if (!confirmDelete) return;
+
+  const deletedNurse = nurses[index];
+
+  nurses.splice(index, 1);
+
+  localStorage.setItem("nurses", JSON.stringify(nurses));
+
+  // Remove assignments linked to this nurse
+  const bookings = getData("bookings").map(booking => {
+    if (booking.assignedNursePhone === deletedNurse.phone) {
+      return {
+        ...booking,
+        assignedNurse: "",
+        assignedNursePhone: "",
+        status: "Pending"
+      };
+    }
+    return booking;
+  });
+
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+
+  alert("Nurse Profile Deleted Successfully!");
+
+  loadAdminData();
+  loadNurseProfiles();
+  loadAdminAssignments();
+  loadManageBookings();
+  loadBookingSummary();
+}
+
+function toggleNurseAvailability(index) {
+  const nurses = getData("nurses");
+
+  if (!nurses[index]) return;
+
+  nurses[index].availability =
+    nurses[index].availability === "Unavailable"
+      ? "Available"
+      : "Unavailable";
+
+  localStorage.setItem("nurses", JSON.stringify(nurses));
+
+  alert("Nurse Availability Updated!");
+
+  loadNurseProfiles();
+}
+
+function loadAvailableNurses() {
+  const nurses = getData("nurses");
+  const container = document.getElementById("availableNurseList");
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  const availableNurses = nurses.filter(nurse =>
+    nurse.status === "Approved" &&
+    nurse.availability !== "Unavailable"
+  );
+
+  if (availableNurses.length === 0) {
+    container.textContent = "No Available Nurses Right Now.";
+    return;
+  }
+
+  availableNurses.forEach(nurse => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      "Name: " + nurse.name +
+      " | Qualification: " + nurse.qualification +
+      " | Experience: " + nurse.experience + " Years" +
+      " | City: " + nurse.city +
+      " | Availability: Available";
+
+    card.appendChild(details); 
+const ratingInfo = document.createElement("p");
+
+ratingInfo.textContent =
+  "Average Rating: " + getNurseAverageRating(nurse.name);
+
+card.appendChild(ratingInfo);
+    container.appendChild(card);
+  });
+}
+
+function submitNurseReview(event) {
+  event.preventDefault();
+
+  const nurseName =
+    document.getElementById("reviewNurseName").value.trim();
+
+  const rating =
+    document.getElementById("nurseRating").value;
+
+  const feedback =
+    document.getElementById("nurseFeedback").value.trim();
+
+  if (!nurseName || !rating || !feedback) {
+    alert("Please fill all fields.");
+    return;
+  }
+
+  const reviews = getData("nurseReviews");
+
+  reviews.push({
+    nurseName: nurseName,
+    rating: Number(rating),
+    feedback: feedback,
+    date: new Date().toLocaleDateString()
+  });
+
+  localStorage.setItem("nurseReviews", JSON.stringify(reviews));
+
+  alert("Thank you! Your Review Submitted Successfully.");
+
+  event.target.reset();
+}
+
+function loadNurseReviews() {
+  const reviews = getData("nurseReviews");
+  const container = document.getElementById("nurseReviewList");
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (reviews.length === 0) {
+    container.textContent = "No Reviews Available.";
+    return;
+  }
+
+  reviews.forEach((review, index) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      (index + 1) + ". Nurse: " + review.nurseName +
+      " | Rating: " + review.rating + "/5 Stars" +
+      " | Feedback: " + review.feedback +
+      " | Date: " + review.date;
+
+    card.appendChild(details);
+    container.appendChild(card);
+  });
+}
+
+function getNurseAverageRating(nurseName) {
+  const reviews = getData("nurseReviews");
+
+  const nurseReviews = reviews.filter(
+    review => review.nurseName === nurseName
+  );
+
+  if (nurseReviews.length === 0) {
+    return "No Rating Yet";
+  }
+
+  const total = nurseReviews.reduce(
+    (sum, review) => sum + Number(review.rating),
+    0
+  );
+
+  return (total / nurseReviews.length).toFixed(1) + "/5 ⭐";
+}
+
+function getPatientLocation() {
+  const message = document.getElementById("patientLocationMessage");
+
+  if (!navigator.geolocation) {
+    message.textContent = "GPS is not supported by this browser.";
+    return;
+  }
+
+  message.textContent = "Getting your location...";
+
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
+
+      document.getElementById("patientLatitude").value = latitude;
+      document.getElementById("patientLongitude").value = longitude;
+
+      message.textContent =
+        "Location captured successfully! 📍";
+    },
+    function(error) {
+      message.textContent =
+        "Location permission denied or unavailable. Please allow GPS.";
+    },
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+}
+
+async function adminLoginUser(event) {
+  event.preventDefault();
+
+  const email = document.getElementById("adminId").value.trim();
+  const password = document.getElementById("adminPassword").value;
+
+  const message = document.getElementById("adminLoginMessage");
+
+  try {
+    await window.careConnectAdminLogin(email, password);
+
+    sessionStorage.setItem("adminLoggedIn", "true");
+
+    message.textContent = "Login Successful!";
+
+    event.target.reset();
+    showPage("admin");
+
+  } catch (error) {
+    message.textContent = "Login Failed: " + error.message;
+  }
+}
+
+function adminLogout() {
+  sessionStorage.removeItem("adminLoggedIn");
+  showPage("home");
+  alert("Admin Logged Out Successfully!");
+}
+function changeAdminCredentials(event) {
+  event.preventDefault();
+
+  const newId = document.getElementById("newAdminId").value.trim();
+  const newPassword = document.getElementById("newAdminPassword").value;
+
+  if (newId.length < 3 || newPassword.length < 6) {
+    alert("Admin ID कम से कम 3 और Password कम से कम 6 अक्षर का होना चाहिए।");
+    return;
+  }
+
+  localStorage.setItem("adminCredentials", JSON.stringify({
+    id: newId,
+    password: newPassword
+  }));
+
+  document.getElementById("adminChangeMessage").textContent =
+    "Admin Login Details Updated Successfully!";
+
+  event.target.reset();
+}
+function toggleAdminSettings() {
+  const box = document.getElementById("adminSettingsBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+}
+
+let cart = [];
+
+function addToCart(name, price) {
+  cart.push({ name: name, price: price });
+  showCart();
+}
+
+function showCart() {
+  const cartItems = document.getElementById("cartItems");
+  const totalElement = document.getElementById("total");
+
+  if (!cartItems || !totalElement) return;
+
+  if (cart.length === 0) {
+    cartItems.textContent = "Your Cart is Empty";
+    totalElement.textContent = "Total: ₹0";
+    return;
+  }
+
+  cartItems.innerHTML = "";
+
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    total += Number(item.price);
+
+    const p = document.createElement("p");
+    p.textContent = item.name + " - ₹" + item.price;
+
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "Remove";
+    removeBtn.onclick = function() {
+      cart.splice(index, 1);
+      showCart();
+    };
+
+    p.appendChild(removeBtn);
+    cartItems.appendChild(p);
+  });
+
+  totalElement.textContent = "Total: ₹" + total;
+}
+
+
+async function checkout() {
+  if (cart.length === 0) {
+    alert("Your Cart is Empty!");
+    return;
+  }
+
+  const name = prompt("Enter Patient Name:");
+  if (!name || !name.trim()) return;
+
+  const phone = prompt("Enter Mobile Number:");
+  if (!phone || !/^[0-9]{10}$/.test(phone.trim())) {
+    alert("Please enter valid 10 digit Mobile Number!");
+    return;
+  }
+
+  const address = prompt("Enter Full Delivery Address:");
+  if (!address || !address.trim()) return;
+
+  const total = cart.reduce(
+    (sum, item) => sum + Number(item.price), 0
+  );
+
+  const order = {
+    name: name.trim(),
+    phone: phone.trim(),
+    address: address.trim(),
+    items: cart.map(item => ({
+      name: item.name,
+      price: Number(item.price)
+    })),
+    total: total,
+    status: "Pending",
+    createdAt: new Date().toISOString()
+  };
+
+  try {
+    await window.careConnectPlaceOrder(order);
+
+    alert("Order Placed Successfully!");
+    cart = [];
+    showCart();
+
+  } catch (error) {
+    alert("Order Failed: " + error.message);
+  }
+}
+
+
+async function adminAddProduct() {
+  const name = document.getElementById("productName").value.trim();
+  const price = Number(document.getElementById("productPrice").value);
+  const icon = document.getElementById("productIcon").value.trim();
+
+  if (!name || !Number.isFinite(price) || price <= 0) {
+    alert("Product Name और सही Price डालें!");
+    return;
+  }
+
+  try {
+    await window.careConnectAddProduct({ name, price, icon });
+    alert("Product Added Successfully!");
+
+    document.getElementById("productName").value = "";
+    document.getElementById("productPrice").value = "";
+    document.getElementById("productIcon").value = "";
+
+    loadAdminProducts();
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
+}
+
+async function loadAdminProducts() {
+  const list = document.getElementById("adminProductList");
+  if (!list) return;
+
+  try {
+    const products = await window.careConnectLoadProducts();
+    list.replaceChildren();
+
+    if (products.length === 0) {
+      list.textContent = "No Products Available.";
+      return;
+    }
+
+    products.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const details = document.createElement("p");
+      details.textContent = (product.icon || "🛍️") +
+        " " + product.name + " - ₹" + product.price;
+
+      const edit = document.createElement("button");
+      edit.textContent = "✏️ Edit";
+      edit.onclick = () => adminEditProduct(product);
+
+      const del = document.createElement("button");
+      del.textContent = "🗑️ Delete";
+      del.onclick = () => adminDeleteProduct(product.id);
+
+      card.append(details, edit, del);
+      list.appendChild(card);
+    });
+  } catch (error) {
+    list.textContent = "Error: " + error.message;
+  }
+}
+
+async function adminEditProduct(product) {
+  const name = prompt("New Product Name:", product.name);
+  if (name === null) return;
+
+  const price = prompt("New Price:", product.price);
+  if (price === null) return;
+
+  const icon = prompt("Product Emoji:", product.icon || "🛍️");
+  if (icon === null) return;
+
+  if (!name.trim() || !Number.isFinite(Number(price)) || Number(price) <= 0) {
+    alert("Please enter valid details.");
+    return;
+  }
+
+  try {
+    await window.careConnectEditProduct(product.id, {
+      name: name.trim(),
+      price: Number(price),
+      icon: icon.trim()
+    });
+    alert("Product Updated Successfully!");
+    loadAdminProducts();
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
+}
+
+async function adminDeleteProduct(id) {
+  if (!confirm("Delete this Product?")) return;
+
+  try {
+    await window.careConnectDeleteProduct(id);
+    alert("Product Deleted Successfully!");
+    loadAdminProducts();
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
+}
+
+async function loadStoreProducts() {
+  const container = document.getElementById("marketplaceProducts");
+  if (!container) return;
+
+  container.textContent = "Loading Products...";
+
+  try {
+    const products = await window.careConnectLoadProducts();
+    container.replaceChildren();
+
+    if (products.length === 0) {
+      container.textContent = "No Products Available.";
+      return;
+    }
+
+    products.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const icon = document.createElement("h2");
+      icon.textContent = product.icon || "🛍️";
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const price = document.createElement("p");
+      price.textContent = "Price: ₹" + product.price;
+
+      const button = document.createElement("button");
+      button.textContent = "Add to Cart";
+      button.onclick = () => addToCart(product.name, product.price);
+
+      card.append(icon, name, price, button);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    container.textContent = "Products Load Error: " + error.message;
+  }
+}
+
+async function loadAdminStoreOrders() {
+  const container = document.getElementById("adminStoreOrders");
+  if (!container) return;
+
+  container.textContent = "Loading Orders...";
+
+  try {
+    const orders = await window.careConnectLoadOrders();
+
+    container.replaceChildren();
+
+    if (orders.length === 0) {
+      container.textContent = "No Orders Available.";
+      return;
+    }
+
+    orders.reverse().forEach(order => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const details = document.createElement("p");
+
+      const items = (order.items || [])
+        .map(item => item.name + " - ₹" + item.price)
+        .join(", ");
+
+      details.textContent =
+        "Patient: " + order.name +
+        "\nMobile: " + order.phone +
+        "\nAddress: " + order.address +
+        "\nProducts: " + items +
+        "\nTotal: ₹" + order.total +
+        "\nStatus: " + order.status +
+        "\nDate: " + new Date(order.createdAt).toLocaleString();
+
+      card.appendChild(details);
+
+      ["Accepted", "Rejected", "Delivered"].forEach(status => {
+        const btn = document.createElement("button");
+        btn.textContent = status;
+
+        btn.onclick = async () => {
+          try {
+            await window.careConnectUpdateOrder(order.id, status);
+            alert("Order Status Updated: " + status);
+            loadAdminStoreOrders();
+          } catch (error) {
+            alert(error.message);
+          }
+        };
+
+        card.appendChild(btn);
+      });
+// DELETE ORDER BUTTON
+const deleteBtn = document.createElement("button");
+deleteBtn.textContent = "🗑️ Delete Order";
+deleteBtn.style.background = "red";
+
+deleteBtn.onclick = async () => {
+  if (!confirm("Are you sure you want to delete this order?")) {
+    return;
+  }
+
+  try {
+    await window.careConnectDeleteOrder(order.id);
+    alert("Order Deleted Successfully!");
+    loadAdminStoreOrders();
+  } catch (error) {
+    alert("Delete Error: " + error.message);
+  }
+};
+
+card.appendChild(deleteBtn);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    container.textContent = "Order Error: " + error.message;
+  }
+}
+function toggleMarketplaceManagement() {
+  const box = document.getElementById("marketplaceManagementBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+}
+function toggleStoreOrders() {
+  const box = document.getElementById("storeOrdersBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+}  
+function togglePatientList() {
+  const box = document.getElementById("patientListBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+  }
+function toggleNurseList() {
+  const box = document.getElementById("nurseListBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+}
+function toggleNurseVerification() {
+  const box = document.getElementById("nurseVerificationBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+}  
+function toggleNurseProfiles() {
+  const box = document.getElementById("nurseProfileBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+}
+function togglePatientReviews() {
+  const box = document.getElementById("patientReviewsBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+}
+function toggleAssignmentList() {
+  const box = document.getElementById("assignmentBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+}  
+function toggleManageBookings() {
+  const box = document.getElementById("manageBookingsBox");
+
+  box.style.display =
+    box.style.display === "none" ? "block" : "none";
+}  
+</script>
+
+
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  doc
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";  
+
+  import {
+  getAuth,
+signInAnonymously,
+signInWithEmailAndPassword,
+signOut
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyBh95bpah2GN69skOHg6LI4C6mL-A9WoXU",
+    authDomain: "care-connect-7354d.firebaseapp.com",
+    projectId: "care-connect-7354d",
+    storageBucket: "care-connect-7354d.firebasestorage.app",
+    messagingSenderId: "542031577722",
+    appId: "1:542031577722:web:c7117433608c72e749b1c3",
+    measurementId: "G-X6RB97DB34"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  window.careConnectDB = db;
+  window.careConnectAuth = auth;
+
+  window.careConnectReady = signInAnonymously(auth)
+    .then(() => {
+      console.log("Care Connect Authentication Successful");
+    })
+    .catch(error => {
+      console.error("Firebase Auth Error:", error);
+      throw error;
+    });
+
+  window.careConnectSavePatient = async function(patient, booking) {
+    await window.careConnectReady;
+
+    const uid = auth.currentUser.uid;
+
+    await addDoc(collection(db, "patients"), {
+      ...patient,
+      uid: uid
+    });
+
+    await addDoc(collection(db, "bookings"), {
+      ...booking,
+      uid: uid
+    });
+  };
+
+  // NURSE FIREBASE SAVE
+  window.careConnectSaveNurse = async function(nurse) {
+    await window.careConnectReady;
+
+    const uid = auth.currentUser.uid;
+
+    await addDoc(collection(db, "nurses"), {
+      ...nurse,
+      uid: uid
+    });
+
+    console.log("Nurse saved to Firebase");
+  };
+  
+  // ADMIN FIREBASE LOGIN
+  window.careConnectAdminLogin = async function(email, password) {
+    await window.careConnectReady;
+
+    const result = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    if (result.user.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2") {
+      await signOut(auth);
+      throw new Error("Unauthorized Admin");
+    }
+
+    return true;
+  };
+// LOAD ADMIN DATA FROM FIREBASE
+window.careConnectLoadAdminData = async function() {
+
+  await window.careConnectReady;
+
+  if (
+    !auth.currentUser ||
+    auth.currentUser.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2"
+  ) {
+    throw new Error("Admin Login Required");
+  }
+
+  const [patientsSnap, nursesSnap, bookingsSnap] =
+    await Promise.all([
+      getDocs(collection(db, "patients")),
+      getDocs(collection(db, "nurses")),
+      getDocs(collection(db, "bookings"))
+    ]);
+
+  return {
+    patients: patientsSnap.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })),
+
+    nurses: nursesSnap.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })),
+
+    bookings: bookingsSnap.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }))
+  };
+};
+  // UPDATE NURSE STATUS IN FIREBASE
+window.careConnectUpdateNurseStatus = async function(nurseId, status) {
+  await window.careConnectReady;
+
+  if (
+    !auth.currentUser ||
+    auth.currentUser.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2"
+  ) {
+    throw new Error("Admin Login Required");
+  }
+
+  await updateDoc(doc(db, "nurses", nurseId), {
+    status: status
+  });
+};
+
+// UPDATE BOOKING IN FIREBASE
+window.careConnectUpdateBooking = async function(bookingId, fields) {
+  await window.careConnectReady;
+
+  if (
+    !auth.currentUser ||
+    auth.currentUser.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2"
+  ) {
+    throw new Error("Admin Login Required");
+  }
+
+  await updateDoc(doc(db, "bookings", bookingId), fields);
+};
+
+// MARKETPLACE: ADD PRODUCT
+window.careConnectAddProduct = async function(product) {
+  await window.careConnectReady;
+
+  if (auth.currentUser?.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2") {
+    throw new Error("Admin Login Required");
+  }
+
+  await addDoc(collection(db, "marketplace"), {
+    name: product.name,
+    price: Number(product.price),
+    icon: product.icon || "🛍️"
+  });
+};
+
+// MARKETPLACE: LOAD PRODUCTS
+window.careConnectLoadProducts = async function() {
+  await window.careConnectReady;
+
+  const snapshot = await getDocs(collection(db, "marketplace"));
+
+  return snapshot.docs.map(item => ({
+    id: item.id,
+    ...item.data()
+  }));
+};
+
+// MARKETPLACE: UPDATE PRODUCT
+window.careConnectEditProduct = async function(id, product) {
+  await window.careConnectReady;
+
+  if (auth.currentUser?.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2") {
+    throw new Error("Admin Login Required");
+  }
+
+  await updateDoc(doc(db, "marketplace", id), {
+    name: product.name,
+    price: Number(product.price),
+    icon: product.icon || "🛍️"
+  });
+};
+
+// MARKETPLACE: DELETE PRODUCT
+window.careConnectDeleteProduct = async function(id) {
+  await window.careConnectReady;
+
+  if (auth.currentUser?.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2") {
+    throw new Error("Admin Login Required");
+  }
+
+  await deleteDoc(doc(db, "marketplace", id));
+};
+
+// SAVE MARKETPLACE ORDER IN FIREBASE
+window.careConnectPlaceOrder = async function(order) {
+  await window.careConnectReady;
+
+  if (!auth.currentUser) {
+    throw new Error("Please Login First");
+  }
+
+  await addDoc(collection(db, "orders"), {
+    ...order,
+    uid: auth.currentUser.uid
+  });
+
+  console.log("Marketplace Order Saved Successfully");
+};
+
+// LOAD ALL MARKETPLACE ORDERS FOR ADMIN
+window.careConnectLoadOrders = async function() {
+  await window.careConnectReady;
+
+  if (auth.currentUser?.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2") {
+    throw new Error("Admin Login Required");
+  }
+
+  const snapshot = await getDocs(collection(db, "orders"));
+
+  return snapshot.docs.map(item => ({
+    id: item.id,
+    ...item.data()
+  }));
+};
+
+// UPDATE ORDER STATUS
+window.careConnectUpdateOrder = async function(orderId, status) {
+  await window.careConnectReady;
+
+  if (auth.currentUser?.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2") {
+    throw new Error("Admin Login Required");
+  }
+
+  await updateDoc(doc(db, "orders", orderId), {
+    status: status
+  });
+};
+
+// DELETE PATIENT STORE ORDER
+window.careConnectDeleteOrder = async function(orderId) {
+  await window.careConnectReady;
+
+  if (auth.currentUser?.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2") {
+    throw new Error("Admin Login Required");
+  }
+
+  await deleteDoc(doc(db, "orders", orderId));
+};
+
+  
+</script>
+
+
+</body>
+</html>
