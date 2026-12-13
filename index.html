@@ -2628,13 +2628,20 @@ window.enableAdminNotifications = async function () {
     console.log("Nurse saved to Firebase");
   };
   
-  // ADMIN FIREBASE LOGIN
-  window.careConnectAdminLogin = async function(email, password) {
-    await window.careConnectReady;
+// ADMIN FIREBASE LOGIN
+window.careConnectAdminLogin = async function(email, password) {
+  await window.careConnectReady;
 
+  if (window.adminLoginInProgress) {
+    throw new Error("Login already in progress. Please wait.");
+  }
+
+  window.adminLoginInProgress = true;
+
+  try {
     const result = await signInWithEmailAndPassword(
       auth,
-      email,
+      email.trim(),
       password
     );
 
@@ -2644,7 +2651,17 @@ window.enableAdminNotifications = async function () {
     }
 
     return true;
-  };
+
+  } catch (error) {
+    console.error("Admin Login Error:", error.code || error.message);
+    throw error;
+
+  } finally {
+    window.adminLoginInProgress = false;
+  }
+};
+  
+  
 // LOAD ADMIN DATA FROM FIREBASE
 window.careConnectLoadAdminData = async function() {
 
