@@ -986,60 +986,84 @@ if (window.careConnectSaveNurse) {
   }
 }
 
-// LOAD ADMIN DASHBOARD
-function loadAdminData() {
-  
-  const patients = getData('patients');
-  const nurses = getData('nurses');
-  const bookings = getData('bookings');
 
-document.getElementById('totalBookings').textContent = bookings.length;
+// LOAD ADMIN DASHBOARD FROM FIREBASE
+async function loadAdminData() {
+  try {
+    const data = await window.careConnectLoadAdminData();
 
-  document.getElementById('totalPatients').textContent =
-    patients.length;
+    const patients = data.patients;
+    const nurses = data.nurses;
+    const bookings = data.bookings;
 
-  document.getElementById('totalNurses').textContent =
-    nurses.length;
+    // Sync Firebase data for existing admin functions
+    localStorage.setItem("patients", JSON.stringify(patients));
+    localStorage.setItem("nurses", JSON.stringify(nurses));
+    localStorage.setItem("bookings", JSON.stringify(bookings));
 
-  
-  document.getElementById('patientList').innerHTML = '';
+    // DASHBOARD COUNTS
+    document.getElementById("totalBookings").textContent =
+      bookings.length;
 
-  document.getElementById('nurseList').innerHTML = '';
+    document.getElementById("totalPatients").textContent =
+      patients.length;
 
-  if (patients.length === 0) {
-    document.getElementById('patientList').textContent =
-      'No Patients Registered Yet';
-  }
+    document.getElementById("totalNurses").textContent =
+      nurses.length;
 
-  patients.forEach((p, i) => {
-    const item = document.createElement('div');
-    item.className = 'card';
-    item.textContent =
-      (i + 1) + '. ' + p.name + ' | Mobile: ' + p.phone;
-    document.getElementById('patientList').appendChild(item);
-  });
+    // PATIENT LIST
+    const patientList = document.getElementById("patientList");
+    patientList.innerHTML = "";
 
-  if (nurses.length === 0) {
-    document.getElementById('nurseList').textContent =
-      'No Nurses Registered Yet';
-  }
+    if (patients.length === 0) {
+      patientList.textContent = "No Patients Registered Yet";
+    }
 
-  nurses.forEach((n, i) => {
-    const item = document.createElement('div');
-    item.className = 'card';
+    patients.forEach((p, i) => {
+      const item = document.createElement("div");
+      item.className = "card";
+      item.textContent =
+        (i + 1) + ". " + (p.name || "No Name") +
+        " | Mobile: " + (p.phone || "No Mobile");
 
-    item.textContent =
-      (i + 1) + '. ' + n.name +
-      ' | Mobile: ' + n.phone +
-      ' | Qualification: ' + n.qualification +
-      ' | City: ' + n.city;
+      patientList.appendChild(item);
+    });
 
-    document.getElementById('nurseList').appendChild(item);
-  });
+    // NURSE LIST
+    const nurseList = document.getElementById("nurseList");
+    nurseList.innerHTML = "";
+
+    if (nurses.length === 0) {
+      nurseList.textContent = "No Nurses Registered Yet";
+    }
+
+    nurses.forEach((n, i) => {
+      const item = document.createElement("div");
+      item.className = "card";
+
+      item.textContent =
+        (i + 1) + ". " + (n.name || "No Name") +
+        " | Mobile: " + (n.phone || "No Mobile") +
+        " | Qualification: " + (n.qualification || "N/A") +
+        " | City: " + (n.city || "N/A");
+
+      nurseList.appendChild(item);
+    });
+
+    // REFRESH OTHER ADMIN SECTIONS
     renderNurseVerification();
-  loadManageBookings();
-  loadNurseProfiles();
-  loadNurseReviews();
+    loadManageBookings();
+    loadNurseProfiles();
+    loadNurseReviews();
+
+    console.log("Firebase Admin Dashboard Loaded Successfully");
+
+  } catch (error) {
+    console.error("Admin Dashboard Error:", error);
+
+    alert("Admin Dashboard Error: " + error.message);
+  }
+}
   
   
   // LOAD FIREBASE DATA
