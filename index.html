@@ -2627,6 +2627,47 @@ window.enableAdminNotifications = async function () {
 
     console.log("Nurse saved to Firebase");
   };
+  // ADMIN FETCH PATIENTS
+window.careConnectGetPatients = async function() {
+  await window.careConnectReady;
+
+  const snapshot = await getDocs(
+    collection(db, "patients")
+  );
+
+  return snapshot.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
+};
+
+// ADMIN FETCH NURSES
+window.careConnectGetNurses = async function() {
+  await window.careConnectReady;
+
+  const snapshot = await getDocs(
+    collection(db, "nurses")
+  );
+
+  return snapshot.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
+};
+
+// ADMIN FETCH BOOKINGS
+window.careConnectGetBookings = async function() {
+  await window.careConnectReady;
+
+  const snapshot = await getDocs(
+    collection(db, "bookings")
+  );
+
+  return snapshot.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
+};
   
 // ADMIN FIREBASE LOGIN
 window.careConnectAdminLogin = async function(email, password) {
