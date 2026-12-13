@@ -912,9 +912,7 @@ if (window.careConnectSavePatient) {
   event.target.reset();
   showPage('patientDashboard');
 }
-
-
-
+  
 // NURSE REGISTRATION
 async function registerNurse(event) {
   event.preventDefault();
@@ -2491,6 +2489,13 @@ signInAnonymously,
 signInWithEmailAndPassword,
 signOut
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+  
+  import {
+  getMessaging,
+  getToken,
+  onMessage
+  isSupported
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-messaging.js";
   const firebaseConfig = {
     apiKey: "AIzaSyBh95bpah2GN69skOHg6LI4C6mL-A9WoXU",
     authDomain: "care-connect-7354d.firebaseapp.com",
@@ -2500,13 +2505,17 @@ signOut
     appId: "1:542031577722:web:c7117433608c72e749b1c3",
     measurementId: "G-X6RB97DB34"
   };
+  
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const messagingPromise = isSupported().then(supported =>
+  supported ? getMessaging(app) : null
+);
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  const auth = getAuth(app);
-
-  window.careConnectDB = db;
-  window.careConnectAuth = auth;
+window.careConnectDB = db;
+window.careConnectAuth = auth;
+window.careConnectMessaging = messagingPromise;
 
   window.careConnectReady = signInAnonymously(auth)
     .then(() => {
