@@ -992,84 +992,92 @@ if (window.careConnectSaveNurse) {
 
 
 // LOAD ADMIN DASHBOARD FROM FIREBASE
+
 async function loadAdminData() {
   try {
     const data = await window.careConnectLoadAdminData();
 
     window.careConnectFirebaseData = data;
 
-    const patients = data.patients;
-    const nurses = data.nurses;
-    const bookings = data.bookings;
+    const patients = data.patients || [];
+    const nurses = data.nurses || [];
+    const bookings = data.bookings || [];
 
-    // Sync Firebase data for existing admin functions
+    // SYNC FIREBASE DATA
     localStorage.setItem("patients", JSON.stringify(patients));
     localStorage.setItem("nurses", JSON.stringify(nurses));
     localStorage.setItem("bookings", JSON.stringify(bookings));
 
     // DASHBOARD COUNTS
-    document.getElementById("totalBookings").textContent =
-      bookings.length;
+    const totalBookings = document.getElementById("totalBookings");
+    const totalPatients = document.getElementById("totalPatients");
+    const totalNurses = document.getElementById("totalNurses");
 
-    document.getElementById("totalPatients").textContent =
-      patients.length;
-
-    document.getElementById("totalNurses").textContent =
-      nurses.length;
+    if (totalBookings) totalBookings.textContent = bookings.length;
+    if (totalPatients) totalPatients.textContent = patients.length;
+    if (totalNurses) totalNurses.textContent = nurses.length;
 
     // PATIENT LIST
     const patientList = document.getElementById("patientList");
-    patientList.innerHTML = "";
 
-    if (patients.length === 0) {
-      patientList.textContent = "No Patients Registered Yet";
+    if (patientList) {
+      patientList.replaceChildren();
+
+      if (patients.length === 0) {
+        patientList.textContent = "No Patients Registered Yet";
+      } else {
+        patients.forEach((p, i) => {
+          const item = document.createElement("div");
+          item.className = "card";
+          item.textContent =
+            (i + 1) + ". " + (p.name || "No Name") +
+            " | Mobile: " + (p.phone || "No Mobile");
+
+          patientList.appendChild(item);
+        });
+      }
     }
-
-    patients.forEach((p, i) => {
-      const item = document.createElement("div");
-      item.className = "card";
-      item.textContent =
-        (i + 1) + ". " + (p.name || "No Name") +
-        " | Mobile: " + (p.phone || "No Mobile");
-
-      patientList.appendChild(item);
-    });
 
     // NURSE LIST
     const nurseList = document.getElementById("nurseList");
-    nurseList.innerHTML = "";
 
-    if (nurses.length === 0) {
-      nurseList.textContent = "No Nurses Registered Yet";
+    if (nurseList) {
+      nurseList.replaceChildren();
+
+      if (nurses.length === 0) {
+        nurseList.textContent = "No Nurses Registered Yet";
+      } else {
+        nurses.forEach((n, i) => {
+          const item = document.createElement("div");
+          item.className = "card";
+          item.textContent =
+            (i + 1) + ". " + (n.name || "No Name") +
+            " | Mobile: " + (n.phone || "No Mobile") +
+            " | Qualification: " + (n.qualification || "N/A") +
+            " | City: " + (n.city || "N/A");
+
+          nurseList.appendChild(item);
+        });
+      }
     }
 
-    nurses.forEach((n, i) => {
-      const item = document.createElement("div");
-      item.className = "card";
-
-      item.textContent =
-        (i + 1) + ". " + (n.name || "No Name") +
-        " | Mobile: " + (n.phone || "No Mobile") +
-        " | Qualification: " + (n.qualification || "N/A") +
-        " | City: " + (n.city || "N/A");
-
-      nurseList.appendChild(item);
-    });
-
-    // REFRESH OTHER ADMIN SECTIONS
+    // REFRESH ADMIN SECTIONS
     renderNurseVerification();
     loadManageBookings();
     loadNurseProfiles();
     loadNurseReviews();
 
-    console.log("Firebase Admin Dashboard Loaded Successfully");
+    console.log("Admin Dashboard Refreshed Successfully");
+
+    return true;
 
   } catch (error) {
     console.error("Admin Dashboard Error:", error);
-
     alert("Admin Dashboard Error: " + error.message);
+    return false;
   }
 }
+  
   
 // HOME CARE
 function bookHomeCare(event) {
