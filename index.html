@@ -2014,65 +2014,50 @@ async function deleteNurseProfile(index) {
 }
   
 
-
-function toggleNurseAvailability(index) {
+async function toggleNurseAvailability(index) {
   const nurses = getData("nurses");
+  const nurse = nurses[index];
 
-  if (!nurses[index]) return;
+  if (!nurse) return;
 
-  nurses[index].availability =
-    nurses[index].availability === "Unavailable"
-      ? "Available"
-      : "Unavailable";
-
-  localStorage.setItem("nurses", JSON.stringify(nurses));
-
-  alert("Nurse Availability Updated!");
-
-  loadNurseProfiles();
-}
-
-function loadAvailableNurses() {
-  const nurses = getData("nurses");
-  const container = document.getElementById("availableNurseList");
-
-  if (!container) return;
-
-  container.replaceChildren();
-
-  const availableNurses = nurses.filter(nurse =>
-    nurse.status === "Approved" &&
-    nurse.availability !== "Unavailable"
-  );
-
-  if (availableNurses.length === 0) {
-    container.textContent = "No Available Nurses Right Now.";
+  if (!nurse.id) {
+    alert("Nurse Firebase ID Missing. Please Refresh Dashboard.");
     return;
   }
 
-  availableNurses.forEach(nurse => {
-    const card = document.createElement("div");
-    card.className = "card";
+  const newAvailability =
+    nurse.availability === "Unavailable"
+      ? "Available"
+      : "Unavailable";
 
-    const details = document.createElement("p");
+  try {
+    const updatedNurse = {
+      ...nurse,
+      availability: newAvailability
+    };
 
-    details.textContent =
-      "Name: " + nurse.name +
-      " | Qualification: " + nurse.qualification +
-      " | Experience: " + nurse.experience + " Years" +
-      " | City: " + nurse.city +
-      " | Availability: Available";
+    await window.careConnectUpdateNurse(
+      nurse.id,
+      updatedNurse
+    );
 
-    card.appendChild(details); 
-const ratingInfo = document.createElement("p");
+    nurses[index] = updatedNurse;
+    localStorage.setItem("nurses", JSON.stringify(nurses));
 
-ratingInfo.textContent =
-  "Average Rating: " + getNurseAverageRating(nurse.name);
+    alert("Nurse Availability Updated: " + newAvailability);
 
-card.appendChild(ratingInfo);
-    container.appendChild(card);
-  });
+    await loadAdminData();
+    loadNurseProfiles();
+    loadAvailableNurses();
+
+  } catch (error) {
+    console.error(error);
+    alert("Availability Update Failed: " + error.message);
+  }
 }
+  
+
+
 
 function submitNurseReview(event) {
   event.preventDefault();
