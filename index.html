@@ -2669,6 +2669,50 @@ window.careConnectLoadAdminData = async function() {
     }))
   };
 };
+  
+// UPDATE NURSE PROFILE IN FIREBASE
+window.careConnectUpdateNurse = async function(nurseId, nurseData) {
+  await window.careConnectReady;
+
+  if (
+    !auth.currentUser ||
+    auth.currentUser.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2"
+  ) {
+    throw new Error("Admin Login Required");
+  }
+
+  if (!nurseId) {
+    throw new Error("Nurse ID Missing");
+  }
+
+  const { id, ...updateData } = nurseData;
+
+  await updateDoc(doc(db, "nurses", nurseId), updateData);
+
+  console.log("Nurse Profile Updated in Firebase");
+};
+
+
+// DELETE NURSE PROFILE FROM FIREBASE
+window.careConnectDeleteNurse = async function(nurseId) {
+  await window.careConnectReady;
+
+  if (
+    !auth.currentUser ||
+    auth.currentUser.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2"
+  ) {
+    throw new Error("Admin Login Required");
+  }
+
+  if (!nurseId) {
+    throw new Error("Nurse ID Missing");
+  }
+
+  await deleteDoc(doc(db, "nurses", nurseId));
+
+  console.log("Nurse Profile Deleted from Firebase");
+};
+  
   // UPDATE NURSE STATUS IN FIREBASE
 window.careConnectUpdateNurseStatus = async function(nurseId, status) {
   await window.careConnectReady;
