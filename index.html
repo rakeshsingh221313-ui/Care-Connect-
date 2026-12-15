@@ -1608,6 +1608,40 @@ async function assignNurseToPatient(bookingIndex) {
   }
 }
 
+async function deletePatient(index) {
+  if (!confirm("Are you sure you want to delete this patient?")) {
+    return;
+  }
+
+  try {
+    await loadAdminData();
+
+    const patients = getData("patients");
+    const patient = patients[index];
+
+    if (!patient) {
+      alert("Patient Not Found");
+      return;
+    }
+
+    if (!patient.id) {
+      alert("Firebase Patient ID Missing");
+      return;
+    }
+
+    await window.careConnectDeletePatient(patient.id);
+
+    alert("Patient Deleted Successfully!");
+
+    await loadAdminData();
+    await loadManagePatients();
+
+  } catch (error) {
+    console.error("Delete Patient Error:", error);
+    alert("Patient Delete Error: " + error.message);
+  }
+}
+  
 
 async function loadManagePatients() {
   const container = document.getElementById("managePatientList");
