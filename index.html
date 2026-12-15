@@ -1732,11 +1732,16 @@ card.appendChild(deleteBtn);
   });
 }
 
-function editNurseProfile(index) {
+async function editNurseProfile(index) {
   const nurses = getData("nurses");
   const nurse = nurses[index];
 
   if (!nurse) return;
+
+  if (!nurse.id) {
+    alert("Nurse Firebase ID Missing. Please Refresh Dashboard.");
+    return;
+  }
 
   const name = prompt("Enter Nurse Name:", nurse.name);
   if (name === null) return;
@@ -1767,7 +1772,7 @@ function editNurseProfile(index) {
     return;
   }
 
-  nurses[index] = {
+  const updatedNurse = {
     ...nurse,
     name: name.trim(),
     phone: phone.trim(),
@@ -1779,13 +1784,23 @@ function editNurseProfile(index) {
     city: city.trim()
   };
 
-  localStorage.setItem("nurses", JSON.stringify(nurses));
+  try {
+    await window.careConnectUpdateNurse(nurse.id, updatedNurse);
 
-  alert("Nurse Profile Updated Successfully!");
+    nurses[index] = updatedNurse;
 
-  loadNurseProfiles();
-  loadAdminData();
+    localStorage.setItem("nurses", JSON.stringify(nurses));
+
+    alert("Nurse Profile Updated Successfully!");
+
+    await loadAdminData();
+    loadNurseProfiles();
+
+  } catch (error) {
+    alert("Firebase Update Error: " + error.message);
+  }
 }
+  
 
 
 function deleteNurseProfile(index) {
