@@ -2716,18 +2716,23 @@ window.enableAdminNotifications = async function () {
   };
 
   // NURSE FIREBASE SAVE
-  window.careConnectSaveNurse = async function(nurse) {
-    await window.careConnectReady;
 
-    const uid = auth.currentUser.uid;
+window.careConnectSaveNurse = async function(nurse) {
+  await window.careConnectReady;
 
-    await addDoc(collection(db, "nurses"), {
-      ...nurse,
-      uid: uid
-    });
+  const uid = auth.currentUser.uid;
 
-    console.log("Nurse saved to Firebase");
-  };
+  await addDoc(collection(db, "nurses"), {
+    ...nurse,
+    availability: nurse.availability || "Available",
+    status: nurse.status || "Pending",
+    uid: uid
+  });
+
+  console.log("Nurse saved to Firebase");
+};
+  
+  
   // ADMIN FETCH PATIENTS
 window.careConnectGetPatients = async function() {
   await window.careConnectReady;
