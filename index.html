@@ -1802,47 +1802,61 @@ async function editNurseProfile(index) {
 }
   
 
-
-function deleteNurseProfile(index) {
+async function deleteNurseProfile(index) {
   const nurses = getData("nurses");
 
   if (!nurses[index]) return;
 
-  const confirmDelete = confirm(
-    "Are you sure you want to delete this Nurse Profile?"
-  );
+  const nurse = nurses[index];
 
-  if (!confirmDelete) return;
+  if (!nurse.id) {
+    alert("Nurse Firebase ID Missing. Please Refresh Dashboard.");
+    return;
+  }
 
-  const deletedNurse = nurses[index];
+  if (!confirm("Are you sure you want to delete this Nurse Profile?")) {
+    return;
+  }
 
-  nurses.splice(index, 1);
+  try {
+    // Delete nurse from Firebase
+    await window.careConnectDeleteNurse(nurse.id);
 
-  localStorage.setItem("nurses", JSON.stringify(nurses));
+    // Remove nurse from local data
+    nurses.splice(index, 1);
 
-  // Remove assignments linked to this nurse
-  const bookings = getData("bookings").map(booking => {
-    if (booking.assignedNursePhone === deletedNurse.phone) {
-      return {
-        ...booking,
-        assignedNurse: "",
-        assignedNursePhone: "",
-        status: "Pending"
-      };
-    }
-    return booking;
-  });
+    localStorage.setItem("nurses", JSON.stringify(nurses));
 
-  localStorage.setItem("bookings", JSON.stringify(bookings));
+    // Remove assignments linked to this nurse
+    const bookings = getData("bookings").map(booking => {
+      if (booking.assignedNursePhone === nurse.phone) {
+        return {
+          ...booking,
+          assignedNurse: "",
+          assignedNursePhone: "",
+          status: "Pending"
+        };
+      }
+      return booking;
+    });
 
-  alert("Nurse Profile Deleted Successfully!");
+    localStorage.setItem("bookings", JSON.stringify(bookings));
 
-  loadAdminData();
-  loadNurseProfiles();
-  loadAdminAssignments();
-  loadManageBookings();
-  loadBookingSummary();
+    alert("Nurse Profile Deleted Successfully!");
+
+    await loadAdminData();
+
+    loadNurseProfiles();
+    loadAdminAssignments();
+    loadManageBookings();
+    loadBookingSummary();
+
+  } catch (error) {
+    alert("Firebase Delete Error: " + error.message);
+  }
 }
+  
+
 
 function toggleNurseAvailability(index) {
   const nurses = getData("nurses");
