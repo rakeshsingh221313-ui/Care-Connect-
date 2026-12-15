@@ -2824,6 +2824,26 @@ window.careConnectUpdateNurse = async function(nurseId, nurseData) {
 };
 
 
+// DELETE PATIENT FROM FIREBASE
+window.careConnectDeletePatient = async function(patientId) {
+  await window.careConnectReady;
+
+  if (
+    !auth.currentUser ||
+    auth.currentUser.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2"
+  ) {
+    throw new Error("Admin Login Required");
+  }
+
+  if (!patientId) {
+    throw new Error("Patient ID Missing");
+  }
+
+  await deleteDoc(doc(db, "patients", patientId));
+
+  console.log("Patient Deleted Successfully from Firebase");
+};
+  
 // DELETE NURSE PROFILE FROM FIREBASE
 window.careConnectDeleteNurse = async function(nurseId) {
   await window.careConnectReady;
