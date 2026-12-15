@@ -1138,6 +1138,7 @@ async function updateNurseStatus(index, status) {
   const nurse = nurses[index];
 
   try {
+    await loadAdminData();
     const firebaseData = window.careConnectFirebaseData;
 
     if (!firebaseData) {
