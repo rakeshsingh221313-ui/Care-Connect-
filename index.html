@@ -805,7 +805,54 @@ onclick="showPage('home')">
 <script>
 
 // PAGE NAVIGATION
-function showPage(id, addHistory = true) {
+window.showPage = function(id, addHistory = true) {
+
+  if (
+    id === "admin" &&
+    sessionStorage.getItem("adminLoggedIn") !== "true"
+  ) {
+    id = "adminLogin";
+  }
+
+  document.querySelectorAll(".page").forEach(p => {
+    p.style.display = "none";
+  });
+
+  const page = document.getElementById(id);
+
+  if (!page) {
+    alert("Page not found: " + id);
+    return;
+  }
+
+  page.style.display = "block";
+
+  if (addHistory) {
+    history.pushState({ page: id }, "", "#" + id);
+  }
+
+  if (id === "admin") {
+    loadAdminData();
+    loadAdminAssignments();
+    loadAdminProducts();
+    loadAdminStoreOrders();
+  }
+
+  if (id === "market") {
+    loadStoreProducts();
+  }
+
+  if (id === "patientDashboard") {
+    loadPatientBookingStatus();
+    loadAvailableNurses();
+  }
+
+  if (id === "nurseDashboard") {
+    loadNurseRequests();
+  }
+
+  window.scrollTo(0, 0);
+};
 
   if (
     id === "admin" &&
