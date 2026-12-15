@@ -993,9 +993,19 @@ if (window.careConnectSaveNurse) {
   }
 }
 
+window.testAdminRefresh = async function() {
+  alert("Refresh Button Clicked!");
+
+  try {
+    await loadAdminData();
+    alert("Refresh Completed Successfully!");
+  } catch (error) {
+    alert("Refresh Error: " + error.message);
+  }
+};
+  
 
 // LOAD ADMIN DASHBOARD FROM FIREBASE
-
 async function loadAdminData() {
   try {
     const data = await window.careConnectLoadAdminData();
