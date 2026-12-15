@@ -1087,27 +1087,39 @@ function bookHomeCare(event) {
 document.addEventListener('DOMContentLoaded', function() {
   showPage('home');
 });
-
 function renderNurseVerification() {
-  const nurses = JSON.parse(localStorage.getItem("nurses") || "[]");
+
+  const firebaseData = window.careConnectFirebaseData;
+
+  const nurses = firebaseData && Array.isArray(firebaseData.nurses)
+    ? firebaseData.nurses
+    : JSON.parse(localStorage.getItem("nurses") || "[]");
+
   const list = document.getElementById("nurseVerificationList");
 
   if (!list) return;
 
   list.replaceChildren();
 
+  if (nurses.length === 0) {
+    list.textContent = "No Nurses Found. Firebase Data Empty.";
+    return;
+  }
+
   nurses.forEach((nurse, index) => {
+
     if (!nurse.status) nurse.status = "Pending";
 
     const card = document.createElement("div");
     card.className = "card";
 
     const details = document.createElement("p");
+
     details.textContent =
-      "Name: " + nurse.name +
-      " | Phone: " + nurse.phone +
-      " | Qualification: " + nurse.qualification +
-      " | Registration: " + nurse.regno +
+      "Name: " + (nurse.name || "N/A") +
+      " | Phone: " + (nurse.phone || "N/A") +
+      " | Qualification: " + (nurse.qualification || "N/A") +
+      " | Registration: " + (nurse.regno || "N/A") +
       " | Status: " + nurse.status;
 
     card.appendChild(details);
@@ -1122,11 +1134,13 @@ function renderNurseVerification() {
 
     card.appendChild(approve);
     card.appendChild(reject);
+
     list.appendChild(card);
   });
 
   localStorage.setItem("nurses", JSON.stringify(nurses));
 }
+
 
 async function updateNurseStatus(index, status) {
   const nurses = JSON.parse(
