@@ -2013,6 +2013,47 @@ async function deleteNurseProfile(index) {
   }
 }
   
+// LOAD AVAILABLE NURSES
+function loadAvailableNurses() {
+  const nurses = getData("nurses");
+  const container = document.getElementById("availableNurseList");
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  const availableNurses = nurses.filter(nurse =>
+    nurse.status === "Approved" &&
+    nurse.availability !== "Unavailable"
+  );
+
+  if (availableNurses.length === 0) {
+    container.textContent = "No Available Nurses Right Now.";
+    return;
+  }
+
+  availableNurses.forEach(nurse => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Name: " + nurse.name +
+      " | Qualification: " + nurse.qualification +
+      " | Experience: " + nurse.experience + " Years" +
+      " | City: " + nurse.city +
+      " | Availability: Available";
+
+    card.appendChild(details);
+
+    const ratingInfo = document.createElement("p");
+    ratingInfo.textContent =
+      "Average Rating: " + getNurseAverageRating(nurse.name);
+
+    card.appendChild(ratingInfo);
+    container.appendChild(card);
+  });
+}  
 
 async function toggleNurseAvailability(index) {
   const nurses = getData("nurses");
