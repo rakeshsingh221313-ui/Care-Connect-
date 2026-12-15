@@ -2089,7 +2089,7 @@ async function toggleNurseAvailability(index) {
 
     await loadAdminData();
     loadNurseProfiles();
-    loadAvailableNurses();
+    window.loadAvailableNurses();
 
   } catch (error) {
     console.error(error);
