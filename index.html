@@ -2785,7 +2785,25 @@ window.careConnectUpdateBooking = async function(bookingId, fields) {
 
   await updateDoc(doc(db, "bookings", bookingId), fields);
 };
+// DELETE BOOKING FROM FIREBASE
+window.careConnectDeleteBooking = async function(bookingId) {
+  await window.careConnectReady;
 
+  if (
+    !auth.currentUser ||
+    auth.currentUser.uid !== "5LFoyPdvmsaVVJEQihwlTmIvalS2"
+  ) {
+    throw new Error("Admin Login Required");
+  }
+
+  if (!bookingId) {
+    throw new Error("Booking ID Missing");
+  }
+
+  await deleteDoc(doc(db, "bookings", bookingId));
+
+  console.log("Booking Deleted Successfully from Firebase");
+};
 // MARKETPLACE: ADD PRODUCT
 window.careConnectAddProduct = async function(product) {
   await window.careConnectReady;
