@@ -1,0 +1,21 @@
+{
+  "name": "GharSeva Connect",
+  "short_name": "GharSeva",
+  "start_url": "/Care-Connect-/",
+  "scope": "/Care-Connect-/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b4fa3",
+  "icons": [
+    {
+      "src": "/Care-Connect-/IMG-20261213-WA0000.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/Care-Connect-/IMG-20261213-WA0000.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
