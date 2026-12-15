@@ -1608,6 +1608,55 @@ async function assignNurseToPatient(bookingIndex) {
   }
 }
 
+
+async function loadManagePatients() {
+  const container = document.getElementById("managePatientList");
+
+  if (!container) return;
+
+  container.textContent = "Loading Patients...";
+
+  try {
+    await loadAdminData();
+
+    const patients = getData("patients");
+
+    container.replaceChildren();
+
+    if (patients.length === 0) {
+      container.textContent = "No Patients Available.";
+      return;
+    }
+
+    patients.forEach((patient, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const info = document.createElement("p");
+      info.textContent =
+        "Name: " + (patient.name || "N/A") +
+        " | Phone: " + (patient.phone || "N/A") +
+        " | Age: " + (patient.age || "N/A") +
+        " | Gender: " + (patient.gender || "N/A") +
+        " | Service: " + (patient.service || "N/A");
+
+      card.appendChild(info);
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "🗑️ Delete Patient";
+
+      deleteBtn.onclick = () => deletePatient(index);
+
+      card.appendChild(deleteBtn);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Load Patients Error:", error);
+    container.textContent = "Error: " + error.message;
+  }
+}
+
   
 function loadManageBookings() {
   const bookings = getData("bookings");
