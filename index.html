@@ -1664,21 +1664,53 @@ function updateBookingStatus(index, status) {
   loadPatientBookingStatus();
 }
 
-function deleteBooking(index) {
-  if (!confirm("Are you sure you want to delete this booking?")) return;
+
+async function deleteBooking(index) {
+  if (!confirm("Are you sure you want to delete this booking?")) {
+    return;
+  }
 
   const bookings = getData("bookings");
-  bookings.splice(index, 1);
+  const booking = bookings[index];
 
-  localStorage.setItem("bookings", JSON.stringify(bookings));
+  if (!booking) {
+    alert("Booking Not Found");
+    return;
+  }
 
-  alert("Booking Deleted Successfully!");
-  loadManageBookings();
-  loadAdminAssignments();
-  loadAdminData();
+  if (!booking.id) {
+    alert("Firebase Booking ID Missing. Please Refresh Dashboard.");
+    return;
+  }
+
+  try {
+    // First delete from Firebase
+    await window.careConnectDeleteBooking(booking.id);
+
+    // Only after Firebase deletion, update localStorage
+    const updatedBookings = getData("bookings");
+    const updatedList = updatedBookings.filter(
+      item => item.id !== booking.id
+    );
+
+    localStorage.setItem(
+      "bookings",
+      JSON.stringify(updatedList)
+    );
+
+    alert("Booking Deleted Successfully!");
+
+    await loadAdminData();
+
+    loadManageBookings();
+    loadAdminAssignments();
+
+  } catch (error) {
+    console.error("Booking Delete Error:", error);
+    alert("Firebase Delete Error: " + error.message);
+  }
 }
-
-
+  
 function loadNurseProfiles() {
   const nurses = getData("nurses");
   const container = document.getElementById("nurseProfileList");
