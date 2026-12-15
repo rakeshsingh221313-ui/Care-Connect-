@@ -2014,7 +2014,7 @@ async function deleteNurseProfile(index) {
 }
   
 // LOAD AVAILABLE NURSES
-function loadAvailableNurses() {
+window.loadAvailableNurses = function() {
   const nurses = getData("nurses");
   const container = document.getElementById("availableNurseList");
 
