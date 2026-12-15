@@ -874,7 +874,8 @@ function getData(key) {
 }
 
 // PATIENT REGISTRATION
-function registerPatient(event) {
+
+async function registerPatient(event) {
   event.preventDefault();
 
   const patient = {
@@ -882,60 +883,47 @@ function registerPatient(event) {
     phone: document.getElementById('phone').value.trim(),
     age: document.getElementById('age').value,
     gender: document.getElementById('gender').value,
-address: document.getElementById('address').value,
-
-latitude: document.getElementById('patientLatitude').value,
-longitude: document.getElementById('patientLongitude').value,
-
-service: document.getElementById('service').value
-
+    address: document.getElementById('address').value,
+    latitude: document.getElementById('patientLatitude').value,
+    longitude: document.getElementById('patientLongitude').value,
+    service: document.getElementById('service').value
   };
 
-  const patients = getData('patients');
-  patients.push(patient);
-  localStorage.setItem('patients', JSON.stringify(patients));
-
-  // Patient Booking Request
-  const bookings = getData('bookings');
-
-bookings.push({
-  name: patient.name,
-  phone: patient.phone,
-  service: patient.service,
-  latitude: patient.latitude,
-  longitude: patient.longitude,
-  status: "Pending"
-});
-
-
-  localStorage.setItem('bookings', JSON.stringify(bookings));
-  // Save Patient and Booking to Firebase
-if (window.careConnectSavePatient) {
-  window.careConnectSavePatient(patient, {
+  const booking = {
     name: patient.name,
     phone: patient.phone,
     service: patient.service,
     latitude: patient.latitude,
     longitude: patient.longitude,
     status: "Pending"
-  })
-  .then(() => {
-    console.log("Patient and Booking saved to Firebase");
-  })
-  .catch(error => {
+  };
+
+  try {
+    // Save to Firebase first
+    await window.careConnectSavePatient(patient, booking);
+
+    // Update localStorage only after Firebase succeeds
+    const patients = getData("patients");
+    patients.push(patient);
+    localStorage.setItem("patients", JSON.stringify(patients));
+
+    const bookings = getData("bookings");
+    bookings.push(booking);
+    localStorage.setItem("bookings", JSON.stringify(bookings));
+
+    localStorage.setItem("currentPatientPhone", patient.phone);
+
+    alert("Patient Registration Successful!");
+
+    event.target.reset();
+    showPage("patientDashboard");
+
+  } catch (error) {
     console.error("Firebase Save Error:", error);
-    alert("Firebase Save Error: " + error.message);
-  });
+    alert("Patient Registration Failed: " + error.message);
+  }
 }
-
-  // Remember current patient's phone on this device
-  localStorage.setItem('currentPatientPhone', patient.phone);
-
-  alert("Patient Registration Successful!");
-
-  event.target.reset();
-  showPage('patientDashboard');
-}
+  
   
 // NURSE REGISTRATION
 async function registerNurse(event) {
